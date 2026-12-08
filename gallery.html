@@ -70,7 +70,7 @@
           <div class="gallery-overlay"><i class="fas fa-expand"></i><span>2026 Graduation Ceremony</span></div>
         </div>
       </div>
-      <button class="btn gallery-view-all" type="button" data-gallery="graduation" aria-controls="galleryLightbox">View All Photos</button>
+      <button class="btn gallery-view-all" type="button" data-gallery="graduation" aria-controls="galleryLightbox">View All Images</button>
     </article>
 
     <article class="gallery-collection">
@@ -79,13 +79,13 @@
         <h2>Impact and Diplomatic Moments</h2>
         <p>From community outreach and digital training to impactful partnerships.</p>
       </header>
-      <div class="gallery-simple-grid">
+      <div class="gallery-simple-grid" id="journeyGalleryGrid">
         <div class="gallery-simple-item" data-index="0"><img src="muswitgh pics (1).jpeg" alt="MUSWIT photo 1"></div>
         <div class="gallery-simple-item" data-index="7"><img src="muswitgh pics (8).jpeg" alt="MUSWIT photo 8"></div>
         <div class="gallery-simple-item" data-index="14"><img src="muswitgh pics (15).jpeg" alt="MUSWIT photo 15"></div>
         <div class="gallery-simple-item" data-index="21"><img src="muswitgh pics (22).jpeg" alt="MUSWIT photo 22"></div>
       </div>
-      <button class="btn gallery-view-all" type="button" aria-controls="galleryLightbox">View All Photos</button>
+      <button class="btn gallery-view-all" type="button" aria-controls="galleryLightbox">View All Images</button>
     </article>
   </div>
 </section>
@@ -182,13 +182,13 @@
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="galleryLightbox">
-  <button class="lb-nav lb-prev">&#8249;</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="Previous image">&#8249;</button>
   <div class="lightbox-content">
-    <button class="lightbox-close"><i class="fas fa-times"></i></button>
+    <button class="lightbox-close" type="button" aria-label="Close slideshow"><i class="fas fa-times"></i></button>
     <img class="lightbox-img" src="" alt="Gallery image">
     <div class="lb-counter"></div>
   </div>
-  <button class="lb-nav lb-next">&#8250;</button>
+  <button class="lb-nav lb-next" type="button" aria-label="Next image">&#8250;</button>
 </div>
 
 <script src="script.js"></script>
@@ -222,6 +222,7 @@
     '2026 Graduation Ceremony/Graduation (3).jpeg'
   ];
 
+  const journeyGrid = document.getElementById('journeyGalleryGrid');
   const lb      = document.getElementById('galleryLightbox');
   const lbImg   = lb.querySelector('.lightbox-img');
   const lbCtr   = lb.querySelector('.lb-counter');
@@ -229,14 +230,28 @@
   const prevBtn  = lb.querySelector('.lb-prev');
   const nextBtn  = lb.querySelector('.lb-next');
   let cur = 0;
+  let transitionId = 0;
   let activeImages = allImages;
   let activeGalleryName = 'MUSWIT gallery';
 
   function show(index) {
     cur = (index + activeImages.length) % activeImages.length;
-    lbImg.src = activeImages[cur];
-    lbImg.alt = activeGalleryName + ' photo ' + (cur + 1);
-    lbCtr.textContent = (cur + 1) + ' / ' + activeImages.length;
+    const currentTransition = ++transitionId;
+    const src = activeImages[cur];
+    const nextImage = new Image();
+    nextImage.onload = () => {
+      if (currentTransition !== transitionId) return;
+      lbImg.classList.add('is-changing');
+      void lbImg.offsetWidth;
+      lbImg.src = src;
+      lbImg.alt = activeGalleryName + ' photo ' + (cur + 1);
+      lbCtr.textContent = (cur + 1) + ' / ' + activeImages.length;
+      lbImg.classList.remove('is-changing');
+    };
+    nextImage.onerror = () => {
+      if (currentTransition === transitionId) console.error('Unable to load gallery image:', src);
+    };
+    nextImage.src = src;
   }
 
   function open(index, images, galleryName) {
@@ -250,16 +265,25 @@
   function close() {
     lb.classList.remove('active');
     document.body.style.overflow = '';
-    setTimeout(() => { lbImg.src = ''; }, 300);
+    transitionId++;
+    lbImg.onload = null;
+    lbImg.onerror = null;
+    lbImg.classList.remove('is-changing');
+    lbImg.removeAttribute('src');
   }
 
-  document.querySelectorAll('.gallery-simple-item').forEach(item => {
-    item.addEventListener('click', () => open(Number(item.dataset.index), allImages, 'MUSWIT gallery'));
+  journeyGrid.addEventListener('click', event => {
+    const item = event.target.closest('.gallery-simple-item');
+    if (item) open(Number(item.dataset.index), allImages, 'MUSWIT gallery');
   });
   document.querySelectorAll('.gallery-view-all').forEach(button => {
     button.addEventListener('click', () => {
       const isGraduation = button.dataset.gallery === 'graduation';
-      open(0, isGraduation ? graduationImages : allImages, isGraduation ? '2026 Graduation Ceremony' : 'MUSWIT gallery');
+      if (isGraduation) {
+        open(0, graduationImages, '2026 Graduation Ceremony');
+        return;
+      }
+      open(0, allImages, 'MUSWIT gallery');
     });
   });
   document.querySelectorAll('.graduation-gallery .gallery-item').forEach((item, index) => {
