@@ -106,6 +106,7 @@ if (lightbox) {
   const lbCaption = lightbox.querySelector('.lightbox-caption');
 
   document.querySelectorAll('.gallery-item').forEach(item => {
+    if (item.closest('.graduation-gallery')) return;
     item.addEventListener('click', () => {
       const img = item.querySelector('img');
       const caption = item.getAttribute('data-caption') || '';
@@ -136,5 +137,4 @@ document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(link => {
   if (href && href === currentPage) link.classList.add('active');
   else if (currentPage === '' && href === 'index.html') link.classList.add('active');
 });
-
 
