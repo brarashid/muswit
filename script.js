@@ -132,9 +132,75 @@ if (lightbox) {
 
 // ===== ACTIVE NAV LINK =====
 const currentPage = location.pathname.split('/').pop() || 'index.html';
+const aboutPages = [
+  ['Our Story', 'our-story.html'],
+  ['Mission & Values', 'mission-values.html'],
+  ['Our Programs', 'programs.html'],
+  ['Our Approach', 'our-approach.html'],
+  ['Our Journey', 'our-journey.html'],
+  ['Leadership & Team', 'leadership.html']
+];
+
+function addAboutDropdown(container, mobile = false) {
+  if (!container) return;
+  const aboutLink = container.querySelector('a[href="about.html"]');
+  if (!aboutLink) return;
+  aboutLink.textContent = 'About Us';
+
+  const dropdown = document.createElement('div');
+  dropdown.className = mobile ? 'mobile-about-dropdown' : 'nav-dropdown';
+  const toggle = document.createElement('button');
+  toggle.className = mobile ? 'mobile-about-toggle' : 'nav-dropdown-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Show About Us pages');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.innerHTML = '<i class="fas fa-chevron-down" aria-hidden="true"></i>';
+
+  const submenu = document.createElement('div');
+  submenu.className = mobile ? 'mobile-about-submenu' : 'nav-dropdown-menu';
+  if (!mobile) submenu.setAttribute('aria-label', 'About Us pages');
+
+  aboutPages.forEach(([label, href]) => {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    submenu.appendChild(link);
+  });
+
+  aboutLink.parentNode.insertBefore(dropdown, aboutLink);
+  dropdown.append(aboutLink, toggle, submenu);
+  toggle.addEventListener('click', () => {
+    const isOpen = dropdown.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+}
+
+addAboutDropdown(document.querySelector('.nav-links'));
+addAboutDropdown(document.querySelector('.mobile-menu'), true);
+
 document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(link => {
   const href = link.getAttribute('href');
   if (href && href === currentPage) link.classList.add('active');
   else if (currentPage === '' && href === 'index.html') link.classList.add('active');
 });
+if (aboutPages.some(([, href]) => href === currentPage)) {
+  document.querySelectorAll('.nav-dropdown, .mobile-about-dropdown').forEach(dropdown => {
+    dropdown.querySelector('a[href="about.html"]').classList.add('active');
+  });
+}
 
+document.addEventListener('click', (event) => {
+  document.querySelectorAll('.nav-dropdown.open, .mobile-about-dropdown.open').forEach(dropdown => {
+    if (!dropdown.contains(event.target)) {
+      dropdown.classList.remove('open');
+      dropdown.querySelector('button').setAttribute('aria-expanded', 'false');
+    }
+  });
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.nav-dropdown.open, .mobile-about-dropdown.open').forEach(dropdown => {
+    dropdown.classList.remove('open');
+    dropdown.querySelector('button').setAttribute('aria-expanded', 'false');
+  });
+});
