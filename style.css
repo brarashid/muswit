@@ -575,7 +575,7 @@ p { font-size: 1rem; font-weight: 500; color: var(--gray); }
   border-radius: inherit;
   object-fit: cover;
   object-position: center 18%;
-  transform: scale(1.35);
+  transform: translateY(5%) scale(1.15);
 }
 .leadership-profile-card--pink .leadership-profile-portrait {
   background: linear-gradient(145deg, #fff5f8, #f6dce7);
